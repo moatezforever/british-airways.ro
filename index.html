@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#001e62">
+    <title>British Airways Roblox Roleplay | Community flights</title>
+    <meta name="description" content="Book community flights, explore destinations and manage hosted departures for the British Airways Roblox roleplay group. Roleplay only; no real-world flights or bookings.">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="British Airways Roblox roleplay home">
+        <img class="brand-logo" src="assets/british-airways-roleplay.png" alt="British Airways">
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="book" type="button">Book</button>
+        <button class="nav-link" data-view="flights" type="button">Flights</button>
+        <button class="nav-link" data-view="destinations" type="button">Destinations</button>
+        <button class="nav-link" data-view="staff" type="button">Staff hub</button>
+      </nav>
+      <button class="header-book" data-view="book" type="button">Book a flight <span aria-hidden="true">↗</span></button>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+    </header>
+
+    <main>
+      <section class="content-section booking-section" id="book-panel" data-panel="book">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BOOK A ROLEPLAY FLIGHT <span class="section-number">01</span></p>
+            <h2>Where are we flying today?</h2>
+          </div>
+          <p class="section-note">Choose your flight, find your seat<br>and we'll have your ticket ready.</p>
+        </div>
+        <div class="booking-card">
+          <nav class="booking-tabs" aria-label="Booking options">
+            <button class="booking-tab active" data-view="book" type="button" aria-current="page">Book a seat</button>
+            <button class="booking-tab" data-view="flights" type="button">Flight board</button>
+          </nav>
+          <div class="booking-steps" aria-label="Booking steps">
+            <span class="step active" data-step="1"><b>01</b> Your details</span>
+            <span class="step" data-step="2"><b>02</b> Choose a flight</span>
+            <span class="step" data-step="3"><b>03</b> Choose a seat</span>
+          </div>
+          <form id="booking-form" class="booking-form">
+            <label class="field">
+              <span class="field-label">Roblox username</span>
+              <input id="traveller-name" name="traveller" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Enter your Roblox username" required>
+            </label>
+            <button class="primary-button booking-submit" type="submit">Search flights <span aria-hidden="true">→</span></button>
+          </form>
+          <p id="booking-message" class="form-message" role="status" aria-live="polite"></p>
+          <div id="booking-workflow" class="booking-workflow" hidden></div>
+          <div id="ticket-result" class="ticket-result" hidden></div>
+          <p class="booking-footnote"><span aria-hidden="true">ⓘ</span> Preview only: there is no payment, and bookings are saved in this browser rather than shared across devices.</p>
+        </div>
+        <p class="photo-credit">Photo: Christian David / <a href="https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg" target="_blank" rel="noreferrer">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
+      </section>
+
+      <div class="service-bar">
+        <span>Your seat, your journey</span>
+        <span>Thoughtful travel, made simple</span>
+        <span class="service-right"><span class="service-operations">BRITISH AIRWAYS OPERATIONS</span><img class="service-logo" src="assets/british-airways-roleplay.png" alt="British Airways"></span>
+      </div>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Your journey<br>starts <em>here.</em></h1>
+          <p class="hero-intro">Find a hosted flight, choose your seat and get ready for take-off.</p>
+          <button class="primary-button" data-view="book" type="button">Find a flight <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="content-section flights-section" id="flights-panel" data-panel="flights" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE FLIGHT BOARD <span class="section-number">02</span></p>
+            <h2>Ready when you are.</h2>
+          </div>
+          <p class="section-note">Flights appear here when a host<br>opens a new journey.</p>
+        </div>
+        <div id="flight-list" class="flight-list"></div>
+      </section>
+
+      <section class="content-section destinations-section" id="destinations-panel" data-panel="destinations" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A WORLD OF POSSIBILITIES <span class="section-number">03</span></p>
+            <h2>Go somewhere memorable.</h2>
+          </div>
+          <p class="section-note">Explore British Airways’ London hubs and destinations.<br>Community flights appear when a host publishes them.</p>
+        </div>
+        <div class="destination-layout">
+          <div class="map-card">
+            <div class="map-label">COMMUNITY FLIGHT MAP <span>SCHEMATIC · NOT TO SCALE</span></div>
+            <svg class="route-map" id="route-map" viewBox="0 0 720 390" role="img" aria-labelledby="route-map-title route-map-description">
+              <title id="route-map-title">British Airways Roblox roleplay hubs and hosted routes</title>
+              <desc id="route-map-description">The map shows roleplay routes from London Heathrow and Gatwick when a host publishes flights. The destination directory is listed below.</desc>
+              <defs>
+                <pattern id="map-grid" width="60" height="45" patternUnits="userSpaceOnUse">
+                  <path d="M 60 0 L 0 0 0 45" fill="none" stroke="#d8e0eb" stroke-width="0.7"/>
+                </pattern>
+              </defs>
+              <rect width="720" height="390" fill="url(#map-grid)"/>
+              <path class="land-shape" d="M42 106l25-24 48-10 28 12 12 22-18 13-13 27-28 16-16 27-30-2-12-23-20-7-6-30 16-21zm83 115 21-17 32 4 12 18 16 10 2 24-23 13-7 29-21 16-15-13-1-25-17-22 1-22zm131-121 31-26 50-9 44 15 13 22-18 14-8 31-27 13-23 25-29-4-19-20-25-6-8-26 19-29zm95 111 24-19 30 11 8 22-16 20-25 2-21-13zm73-148 27-20 39 6 25 24-16 21-30 9-32-13-15-27zm52 177 42-14 50 5 37 24-12 30-38 8-31-18-35 2-22-17zm111-163 27-17 25 12 3 18-21 8-24-7z"/>
+              <g id="map-routes" aria-hidden="true"></g>
+              <g id="map-markers"></g>
+              <g id="map-labels"></g>
+            </svg>
+            <div id="map-empty" class="map-empty">Hosted roleplay routes appear here when a host publishes a flight.</div>
+            <div class="map-legend"><span><i class="legend-hub"></i> London hubs</span><span><i class="legend-destination"></i> Hosted roleplay routes</span><span>Schematic routes · not to scale</span></div>
+          </div>
+          <section class="destination-directory" aria-labelledby="destination-directory-title">
+            <div class="destination-directory-heading">
+              <div>
+                <h3 id="destination-directory-title">British Airways destinations</h3>
+                <p>Year-round, seasonal and announced routes. This directory does not create bookable roleplay flights.</p>
+              </div>
+              <label class="destination-search">
+                <span>Search by city or country</span>
+                <input id="destination-search" type="search" placeholder="e.g. Tokyo or Japan" autocomplete="off">
+              </label>
+            </div>
+            <p id="destination-count" class="destination-count" aria-live="polite"></p>
+            <div id="destination-list" class="destination-list"></div>
+            <p id="destination-empty" class="destination-empty" hidden>No destinations match that search.</p>
+            <p class="destination-credit">Route reference: <a href="https://en.wikipedia.org/wiki/List_of_British_Airways_destinations" target="_blank" rel="noopener noreferrer">British Airways destinations</a> (routes listed as of September 2026). Schedules can change; check <a href="https://www.britishairways.com/content/information/destinations" target="_blank" rel="noopener noreferrer">British Airways</a> for current services.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="content-section staff-section" id="staff-panel" data-panel="staff" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BEHIND EVERY GOOD JOURNEY <span class="section-number">04</span></p>
+            <h2>The staff hub.</h2>
+          </div>
+          <p class="section-note">Sign in with your community details.<br>Hosts can set up and publish flights.</p>
+        </div>
+        <div class="staff-layout">
+          <div class="staff-welcome">
+            <span class="staff-icon" aria-hidden="true">✳</span>
+            <h3>It takes a crew.</h3>
+            <p>Join the team, help travellers find their way, and host a flight when it's your turn in the captain's seat.</p>
+            <div class="staff-perk"><span>01</span> Host and manage community flights</div>
+            <div class="staff-perk"><span>02</span> Welcome passengers on board</div>
+          </div>
+          <div class="staff-panel">
+            <div id="staff-auth">
+              <div class="auth-tabs" role="tablist" aria-label="Staff sign in type">
+                <button class="auth-tab active" data-auth="staff" type="button" role="tab" aria-selected="true">Staff sign in</button>
+                <button class="auth-tab" data-auth="host" type="button" role="tab" aria-selected="false">Host sign in</button>
+              </div>
+              <form id="staff-form" class="staff-form">
+                <p id="auth-intro" class="auth-intro">Use your Discord and Roblox usernames to enter this local preview.</p>
+                <label class="field"><span class="field-label">DISCORD USERNAME</span><input name="discord" placeholder="e.g. Alex#1234" required></label>
+                <label class="field"><span class="field-label">ROBLOX USERNAME</span><input name="roblox" placeholder="Your Roblox username" required></label>
+                <button class="primary-button full-button" type="submit">Sign in to staff hub <span aria-hidden="true">→</span></button>
+              </form>
+              <form id="host-form" class="staff-form" hidden>
+                <p id="host-intro" class="auth-intro">Hosts can publish new flights for the community.</p>
+                <div id="host-setup-fields" hidden>
+                  <label class="field"><span class="field-label">HOST DISCORD USERNAME</span><input name="hostDiscord" placeholder="Your Discord username" autocomplete="username"></label>
+                  <label class="field"><span class="field-label">HOST ROBLOX USERNAME</span><input name="hostRoblox" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Your Roblox username"></label>
+                  <label class="field"><span class="field-label">CREATE HOST PASSWORD</span><input name="hostPassword" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password"></label>
+                </div>
+                <div id="host-login-fields">
+                  <label class="field"><span class="field-label">HOST DISCORD USERNAME</span><input name="loginDiscord" placeholder="Your Discord username" autocomplete="username"></label>
+                  <label class="field"><span class="field-label">HOST ROBLOX USERNAME</span><input name="loginRoblox" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Your Roblox username"></label>
+                  <label class="field"><span class="field-label">HOST PASSWORD</span><input name="loginPassword" type="password" placeholder="Your password" autocomplete="current-password"></label>
+                </div>
+                <button class="primary-button full-button" type="submit">Host sign in <span aria-hidden="true">→</span></button>
+                <p id="host-mode-note" class="form-note">Preview only: flights and bookings stay in this browser, and Discord usernames are not verified. Shared bookings and secure sign-in require a server.</p>
+              </form>
+            </div>
+            <div id="staff-session" hidden></div>
+            <p id="staff-message" class="form-message" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#" aria-label="British Airways Roblox roleplay home">
+        <img class="brand-logo" src="assets/british-airways-roleplay.png" alt="British Airways">
+      </a>
+      <span>this is a british airways roblox airline,it is not affiliated with the official british airways airline</span>
+    </footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
