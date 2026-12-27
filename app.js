@@ -148,6 +148,24 @@ const hashPassword = async (password) => {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 };
 
+const checkStaffCode = async (code) => {
+  let response;
+  try {
+    response = await fetch('/api/staff-sign-in', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code })
+    });
+  } catch (error) {
+    console.error('Could not reach the staff sign-in service.', error);
+    return 'Could not check the staff code. Check your connection and try again.';
+  }
+  if (response.ok) return '';
+  if (response.status === 400 || response.status === 401) return 'That staff code is not correct. Please try again.';
+  if (response.status === 429) return 'Too many attempts. Wait a minute and try again.';
+  return 'Staff sign-in is unavailable right now. Please try again later.';
+};
+
 let activeView = 'book';
 let authMode = 'staff';
 let bookingName = '';
@@ -614,7 +632,8 @@ function renderStaff() {
     && host
     && String(session.discord).toLowerCase() === String(host.discord).toLowerCase()
     && String(session.roblox).toLowerCase() === String(host.roblox).toLowerCase();
-  if (session.role === 'host' && !isHost) {
+  // Staff sessions saved before the staff code was introduced must sign in again.
+  if ((session.role === 'host' && !isHost) || (session.role !== 'host' && !session.codeVerified)) {
     localStorage.removeItem(STAFF_KEY);
     renderStaff();
     return;
@@ -778,16 +797,33 @@ $('#staff-session').addEventListener('click', (event) => {
   if (positionButton) toggleCrewPosition(positionButton.dataset.crewFlight, positionButton.dataset.crewPosition);
 });
 
-$('#staff-form').addEventListener('submit', (event) => {
+$('#staff-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const data = new FormData(event.currentTarget);
+  const form = event.currentTarget;
+  const submitButton = $('button[type="submit"]', form);
+  if (submitButton.disabled) return;
+  const data = new FormData(form);
   const discord = String(data.get('discord')).trim();
   const roblox = String(data.get('roblox')).trim();
   if (!discord || !validRobloxUsername(roblox)) {
     $('#staff-message').textContent = 'Enter a Discord username and a valid Roblox username (3–20 letters, numbers or underscores).';
     return;
   }
-  if (!writeStore(STAFF_KEY, { role: 'staff', name: roblox, discord, roblox })) return;
+  const staffCode = String(data.get('staffCode')).trim();
+  if (!staffCode) {
+    $('#staff-message').textContent = 'Enter the staff code.';
+    return;
+  }
+  $('#staff-message').textContent = '';
+  submitButton.disabled = true;
+  const problem = await checkStaffCode(staffCode);
+  submitButton.disabled = false;
+  if (problem) {
+    $('#staff-message').textContent = problem;
+    return;
+  }
+  if (!writeStore(STAFF_KEY, { role: 'staff', name: roblox, discord, roblox, codeVerified: true })) return;
+  form.reset();
   renderStaff();
   toast(`Welcome to the staff hub, ${roblox}.`);
 });

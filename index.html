@@ -153,9 +153,10 @@
                 <button class="auth-tab" data-auth="host" type="button" role="tab" aria-selected="false">Host sign in</button>
               </div>
               <form id="staff-form" class="staff-form">
-                <p id="auth-intro" class="auth-intro">Use your Discord and Roblox usernames to enter this local preview.</p>
+                <p id="auth-intro" class="auth-intro">Enter your usernames and the staff code shared by your team.</p>
                 <label class="field"><span class="field-label">DISCORD USERNAME</span><input name="discord" placeholder="e.g. Alex#1234" required></label>
                 <label class="field"><span class="field-label">ROBLOX USERNAME</span><input name="roblox" placeholder="Your Roblox username" required></label>
+                <label class="field"><span class="field-label">STAFF CODE</span><input name="staffCode" type="password" placeholder="Enter your staff code" maxlength="200" autocomplete="off" required></label>
                 <button class="primary-button full-button" type="submit">Sign in to staff hub <span aria-hidden="true">→</span></button>
               </form>
               <form id="host-form" class="staff-form" hidden>
