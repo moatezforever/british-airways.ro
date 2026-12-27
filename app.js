@@ -3,6 +3,7 @@ const BOOKINGS_KEY = 'northstar.bookings.v1';
 const CREW_KEY = 'northstar.flightCrew.v1';
 const STAFF_KEY = 'northstar.staff.v1';
 const HOST_KEY = 'northstar.host.v1';
+const HOST_CODE = 'BAWHOSTCODE7229';
 const CREW_POSITIONS = [
   { id: 'flightdeck', label: 'Flightdeck', limit: 2 },
   { id: 'cabin-crew', label: 'Cabin crew', limit: null },
@@ -503,7 +504,9 @@ function syncHostSetup() {
   const setup = !host;
   $('#host-setup-fields').hidden = !setup;
   $('#host-login-fields').hidden = setup;
-  $('#host-intro').textContent = setup ? 'Create the first host profile for this browser.' : 'Hosts can publish new flights for the community.';
+  $('#host-intro').textContent = setup
+    ? 'Enter your usernames and host code to create the host profile for this browser.'
+    : 'Hosts can publish new flights for the community.';
   $('#host-form button[type="submit"]').innerHTML = setup ? 'Create host account <span aria-hidden="true">→</span>' : 'Host sign in <span aria-hidden="true">→</span>';
 }
 
@@ -835,16 +838,20 @@ $('#host-form').addEventListener('submit', async (event) => {
   if (!existing) {
     const discord = String($('input[name="hostDiscord"]', form).value).trim();
     const roblox = String($('input[name="hostRoblox"]', form).value).trim();
-    const password = $('input[name="hostPassword"]', form).value;
-    if (!discord || !validRobloxUsername(roblox) || password.length < 8) {
-      $('#staff-message').textContent = 'Enter a Discord username, a valid Roblox username, and a password of at least 8 characters.';
+    const hostCode = String($('input[name="hostCode"]', form).value).trim();
+    if (!discord || !validRobloxUsername(roblox) || !hostCode) {
+      $('#staff-message').textContent = 'Enter a Discord username, a valid Roblox username, and the host code.';
+      return;
+    }
+    if (hostCode !== HOST_CODE) {
+      $('#staff-message').textContent = 'That host code is not correct. Please try again.';
       return;
     }
     let passwordHash;
     try {
-      passwordHash = await hashPassword(password);
+      passwordHash = await hashPassword(hostCode);
     } catch (error) {
-      console.error('Could not secure the host password.', error);
+      console.error('Could not secure the host code.', error);
       $('#staff-message').textContent = error.message;
       return;
     }
@@ -856,22 +863,14 @@ $('#host-form').addEventListener('submit', async (event) => {
   }
   const discord = String($('input[name="loginDiscord"]', form).value).trim();
   const roblox = String($('input[name="loginRoblox"]', form).value).trim();
-  const password = $('input[name="loginPassword"]', form).value;
-  if (!discord || !validRobloxUsername(roblox) || !password) {
-    $('#staff-message').textContent = 'Enter your host Discord username, Roblox username and password.';
-    return;
-  }
-  let passwordHash;
-  try {
-    passwordHash = await hashPassword(password);
-  } catch (error) {
-    console.error('Could not verify the host password.', error);
-    $('#staff-message').textContent = error.message;
+  const hostCode = String($('input[name="loginHostCode"]', form).value).trim();
+  if (!discord || !validRobloxUsername(roblox) || !hostCode) {
+    $('#staff-message').textContent = 'Enter your host Discord username, Roblox username and host code.';
     return;
   }
   if (discord.toLowerCase() !== String(existing.discord || '').toLowerCase()
     || roblox.toLowerCase() !== String(existing.roblox || '').toLowerCase()
-    || passwordHash !== existing.passwordHash) {
+    || hostCode !== HOST_CODE) {
     $('#staff-message').textContent = 'Those host details do not match. Please try again.';
     return;
   }
