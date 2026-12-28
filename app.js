@@ -411,7 +411,7 @@ function showSeats(flightId) {
     return;
   }
   const taken = new Set(getBookings().filter((booking) => booking.flightId === flightId).map((booking) => booking.seat));
-  const capacity = Math.max(1, Math.min(Number(flight.capacity) || 12, 48));
+  const capacity = Math.max(1, Math.min(Number(flight.capacity) || 12, 900));
   const seatLabels = Array.from({ length: capacity }, (_, index) => `${Math.floor(index / 6) + 1}${String.fromCharCode(65 + index % 6)}`);
   selectedFlight = flight;
   selectedSeat = null;
@@ -669,7 +669,7 @@ function renderStaff() {
             <label class="field"><span class="field-label">DESTINATION AIRPORT</span><input name="destinationAirport" placeholder="e.g. JFK" required minlength="3" maxlength="3" pattern="[A-Za-z]{3}"></label>
           </div>
           <label class="field"><span class="field-label">DESTINATION INTRODUCTION</span><input name="description" placeholder="A short description for travellers" required maxlength="180"></label>
-          <label class="field"><span class="field-label">SEAT CAPACITY</span><input name="capacity" type="number" min="6" max="48" value="24" required></label>
+          <label class="field"><span class="field-label">SEAT CAPACITY</span><input name="capacity" type="number" min="6" max="900" value="24" required></label>
           <p id="flight-form-message" class="form-message" role="status" aria-live="polite"></p>
           <button class="primary-button full-button" type="submit">Publish flight <span aria-hidden="true">→</span></button>
         </form>
@@ -731,8 +731,8 @@ function renderStaff() {
         message.textContent = 'Enter a destination, its 3-letter airport code, and a short introduction.';
         return;
       }
-      if (!Number.isInteger(capacity) || capacity < 6 || capacity > 48) {
-        message.textContent = 'Seat capacity must be a whole number between 6 and 48.';
+      if (!Number.isInteger(capacity) || capacity < 6 || capacity > 900) {
+        message.textContent = 'Seat capacity must be a whole number between 6 and 900.';
         return;
       }
       if (Number.isNaN(departureDate.getTime()) || departureDate.getTime() <= Date.now()) {
